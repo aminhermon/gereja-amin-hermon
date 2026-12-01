@@ -57,7 +57,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <link rel="stylesheet" href="/css/style.min.css?v=74">
+  <link rel="stylesheet" href="/css/style.min.css?v=75">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
 </head>
 <body>
@@ -165,22 +165,27 @@
     }
   </style>
   <% } %>
+  <%
+    var showHomeCountdown = isAnActiveHome && anDataHome && anDataHome.countdown && anDataHome.countdown.enabled && (
+      !anDataHome.countdown.position || anDataHome.countdown.position === 'hero' || anDataHome.countdown.position === 'dedicated'
+    );
+    var hCd = (anDataHome && anDataHome.countdown) ? anDataHome.countdown : {};
+    var cdStyle = hCd.style || 'glassmorphism';
+    var cdTarget = hCd.targetDate || (hCd.christmasDate ? (hCd.christmasDate + 'T' + (hCd.christmasTime || '09:00') + ':00+07:00') : '2026-12-25T09:00:00+07:00');
+    var cdShowSecs = hCd.showSeconds !== false;
+    var cdNumColor = hCd.numberColor || '#FFFFFF';
+    var cdLabelColor = hCd.labelColor || '#D9B66F';
+  %>
   <% if (showHomeBanner) { %>
-  <% if (isVideoBanner) { %>
-  <div class="an-holiday-banner an-holiday-banner--video" style="margin-top: var(--nav-height);">
-    <div class="an-holiday-banner__overlay" style="background: rgba(10, 15, 30, <%= bannerOverlayOpacity * 0.55 %>);"></div>
-    <div class="an-holiday-banner__video-layout">
-      <div class="an-holiday-banner__video-frame">
-        <video id="anHolidayBannerVideo" class="an-holiday-banner__video" autoplay muted loop playsinline preload="auto">
-          <source src="<%= imgUrl(bannerVideo) %>" type="<%= bannerVideo.endsWith('.webm') ? 'video/webm' : (bannerVideo.endsWith('.ogg') ? 'video/ogg' : 'video/mp4') %>">
-        </video>
-        <div class="an-holiday-banner__video-controls">
-          <button type="button" id="anVideoPlayBtn" class="an-holiday-banner__vctrl" aria-label="Jeda atau putar video" title="Putar / Jeda">⏸️</button>
-          <button type="button" id="anVideoMuteBtn" class="an-holiday-banner__vctrl" aria-label="Nyalakan atau matikan suara" title="Suara: Mati">🔇 Nyalakan Suara</button>
-        </div>
-      </div>
+  <section class="an-holiday-banner an-hero-natal <%= isVideoBanner ? 'an-holiday-banner--video' : 'an-holiday-banner--image' %>" id="hero-adven-natal">
+    <% if (!isVideoBanner && bannerBgImg) { %>
+    <div class="an-hero-natal__backdrop" style="background-image:url('<%= imgUrl(bannerBgImg, '/assets/images/gallery-christmas.png') %>');"></div>
+    <% } %>
+    <div class="an-holiday-banner__overlay" style="background: rgba(10, 15, 30, <%= bannerOverlayOpacity * 0.65 %>);"></div>
 
-      <div class="an-holiday-banner__video-info" style="text-align: <%= bannerTextAlign %>; align-items: <%= bannerTextAlign === 'left' ? 'flex-start' : (bannerTextAlign === 'right' ? 'flex-end' : 'center') %>;">
+    <div class="an-hero-natal__container">
+      <!-- Bagian Atas Banner Natal: Badge, Judul, Subjudul, dan Countdown Natal -->
+      <div class="an-hero-natal__top" style="text-align: <%= bannerTextAlign %>; align-items: <%= bannerTextAlign === 'left' ? 'flex-start' : (bannerTextAlign === 'right' ? 'flex-end' : 'center') %>;">
         <% if (anDataHome.theme.showLiturgiBadge || (anDataHome.theme.ornaments && anDataHome.theme.ornaments.candle)) { %>
         <div class="an-holiday-banner__badge">
           <span class="an-liturgi-flame"></span>
@@ -195,61 +200,88 @@
         </div>
         <% } %>
 
-        <h3 class="an-holiday-banner__title an-holiday-banner__title--video"><%= hBanner.title || anDataHome.theme.bannerText || 'Selamat Menyambut Masa Adven & Hari Natal 2026' %></h3>
+        <h1 class="an-hero-natal__title"><%= hBanner.title || anDataHome.theme.bannerText || 'Selamat Menyambut Masa Adven & Hari Natal 2026' %></h1>
         <% if (hBanner.subtitle || anDataHome.theme.bannerSubtext) { %>
-        <p class="an-holiday-banner__subtext an-holiday-banner__subtext--video"><%= hBanner.subtitle || anDataHome.theme.bannerSubtext %></p>
+        <p class="an-hero-natal__subtitle"><%= hBanner.subtitle || anDataHome.theme.bannerSubtext %></p>
         <% } %>
 
-        <% if (hBanner.buttonText && hBanner.buttonUrl) { %>
-        <a href="<%= hBanner.buttonUrl %>" class="an-holiday-banner__btn">
-          <%= hBanner.buttonText %> →
-        </a>
-        <% } %>
-      </div>
-    </div>
-  </div>
-  <% } else { %>
-  <div class="an-holiday-banner <%= bannerBgImg ? 'an-holiday-banner--custom-bg' : '' %>" style="margin-top: var(--nav-height); <%= bannerBgImg ? 'background-image:url(' + bannerBgImg + '); position:relative;' : '' %>">
-    <% if (bannerBgImg) { %>
-    <div class="an-holiday-banner__overlay" style="background: rgba(15, 23, 42, <%= bannerOverlayOpacity %>);"></div>
-    <% } %>
-    <div class="an-holiday-banner__inner" style="justify-content: <%= bannerTextAlign === 'left' ? 'flex-start' : (bannerTextAlign === 'right' ? 'flex-end' : 'space-between') %>; text-align: <%= bannerTextAlign %>;">
-      <div class="an-holiday-banner__content" style="justify-content: <%= bannerTextAlign === 'left' ? 'flex-start' : (bannerTextAlign === 'right' ? 'flex-end' : 'center') %>;">
-        <span class="an-holiday-banner__icon">🎄</span>
-        <div>
-          <h3 class="an-holiday-banner__title"><%= hBanner.title || anDataHome.theme.bannerText || 'Selamat Menyambut Masa Adven & Hari Natal 2026' %></h3>
-          <% if (hBanner.subtitle || anDataHome.theme.bannerSubtext) { %>
-          <p class="an-holiday-banner__subtext"><%= hBanner.subtitle || anDataHome.theme.bannerSubtext %></p>
+        <% if (showHomeCountdown) { %>
+        <div class="an-countdown-hero an-countdown-hero--banner-top an-cd--<%= cdStyle %>" id="anCountdownHero" data-target-date="<%= cdTarget %>" style="--an-cd-num-color: <%= cdNumColor %>; --an-cd-label-color: <%= cdLabelColor %>;">
+          <div class="an-countdown-hero__header an-countdown-hero__header--compact">
+            <span class="an-countdown-hero__tag">🎄 <%= hCd.title || 'Hitung Mundur Perayaan Natal 2026' %></span>
+          </div>
+
+          <div class="an-countdown-hero__grid an-countdown-hero__grid--compact" id="anHeroCdGrid">
+            <div class="an-cd-box">
+              <span class="an-cd-box__num" id="anHeroCdDays">00</span>
+              <span class="an-cd-box__label">Hari</span>
+            </div>
+            <div class="an-cd-box">
+              <span class="an-cd-box__num" id="anHeroCdHours">00</span>
+              <span class="an-cd-box__label">Jam</span>
+            </div>
+            <div class="an-cd-box">
+              <span class="an-cd-box__num" id="anHeroCdMins">00</span>
+              <span class="an-cd-box__label">Menit</span>
+            </div>
+            <% if (cdShowSecs) { %>
+            <div class="an-cd-box" id="anHeroCdSecsBox">
+              <span class="an-cd-box__num" id="anHeroCdSecs">00</span>
+              <span class="an-cd-box__label">Detik</span>
+            </div>
+            <% } %>
+          </div>
+
+          <div id="anHeroCdCompleted" style="display:none; text-align:center; padding:8px; font-size:1rem; font-weight:700; color:#E8D5A0;">
+            <%= hCd.completionMessage || '🎉 Puji Tuhan! Selamat Hari Natal 25 Desember! Terpujilah Kristus Sang Juru Selamat!' %>
+          </div>
+
+          <% if (hCd.location) { %>
+          <div class="an-hero-natal__cd-loc">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span><%= hCd.location %></span>
+          </div>
           <% } %>
         </div>
+        <% } %>
       </div>
 
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <% if (anDataHome.theme.showLiturgiBadge || (anDataHome.theme.ornaments && anDataHome.theme.ornaments.candle)) { %>
-        <div class="an-holiday-banner__badge">
-          <span class="an-liturgi-flame"></span>
-          <span>
-            <% if (anDataHome.theme.liturgiWeek === 'adven-1') { %>Adven I — Harapan
-            <% } else if (anDataHome.theme.liturgiWeek === 'adven-2') { %>Adven II — Perdamaian
-            <% } else if (anDataHome.theme.liturgiWeek === 'adven-3') { %>Adven III — Sukacita
-            <% } else if (anDataHome.theme.liturgiWeek === 'adven-4') { %>Adven IV — Kasih
-            <% } else { %>⭐ Hari Natal — Lilin Kristus
-            <% } %>
-          </span>
+      <!-- Media Banner Natal (Video / Gambar Menyeluruh) -->
+      <% if (isVideoBanner) { %>
+      <div class="an-hero-natal__media">
+        <div class="an-holiday-banner__video-frame">
+          <video id="anHolidayBannerVideo" class="an-holiday-banner__video" autoplay muted loop playsinline preload="auto">
+            <source src="<%= imgUrl(bannerVideo) %>" type="<%= bannerVideo.endsWith('.webm') ? 'video/webm' : (bannerVideo.endsWith('.ogg') ? 'video/ogg' : 'video/mp4') %>">
+          </video>
+          <div class="an-holiday-banner__video-controls">
+            <button type="button" id="anVideoPlayBtn" class="an-holiday-banner__vctrl" aria-label="Jeda atau putar video" title="Putar / Jeda">⏸️</button>
+            <button type="button" id="anVideoMuteBtn" class="an-holiday-banner__vctrl" aria-label="Nyalakan atau matikan suara" title="Suara: Mati">🔇 Nyalakan Suara</button>
+          </div>
         </div>
-        <% } %>
+      </div>
+      <% } else if (bannerBgImg) { %>
+      <div class="an-hero-natal__media">
+        <div class="an-holiday-banner__image-frame">
+          <picture>
+            <% if (hBanner.mobileImage && hBanner.mobileImage.trim() !== '') { %>
+            <source media="(max-width: 768px)" srcset="<%= imgUrl(hBanner.mobileImage) %>">
+            <% } %>
+            <img src="<%= imgUrl(bannerBgImg, '/assets/images/gallery-christmas.png') %>" alt="<%= hBanner.title || 'Banner Adven & Natal' %>" class="an-holiday-banner__image" onerror="this.onerror=null; this.src='/assets/images/gallery-christmas.png';">
+          </picture>
+        </div>
+      </div>
+      <% } %>
 
-        <% if (hBanner.buttonText && hBanner.buttonUrl) { %>
-        <a href="<%= hBanner.buttonUrl %>" class="an-holiday-banner__btn">
+      <% if (hBanner.buttonText && hBanner.buttonUrl) { %>
+      <div class="an-hero-natal__actions" style="justify-content: <%= bannerTextAlign === 'left' ? 'flex-start' : (bannerTextAlign === 'right' ? 'flex-end' : 'center') %>;">
+        <a href="<%= hBanner.buttonUrl %>" class="btn btn--gold btn--lg an-hero-natal__cta">
           <%= hBanner.buttonText %> →
         </a>
-        <% } %>
       </div>
+      <% } %>
     </div>
-  </div>
-  <% } %>
-  <% } %>
-
+  </section>
+  <% } else { %>
   <!-- ========== HERO SECTION (Full Screen) ========== -->
   <section class="hero hero--full" id="hero">
     <div class="hero__bg">
@@ -283,6 +315,7 @@
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
     </div>
   </section>
+  <% } %>
 
   <!-- ========== NIAS TRADITIONAL BORDER RIBBON ========== -->
   <div class="nias-pattern-border nias-pattern-border--hero" aria-hidden="true"></div>
@@ -303,19 +336,8 @@
     </div>
   </section>
 
-  <!-- ========== ADVEN & NATAL COUNTDOWN HERO CARD ========== -->
-  <%
-    var showHomeCountdown = isAnActiveHome && anDataHome && anDataHome.countdown && anDataHome.countdown.enabled && (
-      !anDataHome.countdown.position || anDataHome.countdown.position === 'hero' || anDataHome.countdown.position === 'dedicated'
-    );
-    var hCd = (anDataHome && anDataHome.countdown) ? anDataHome.countdown : {};
-    var cdStyle = hCd.style || 'glassmorphism';
-    var cdTarget = hCd.targetDate || (hCd.christmasDate ? (hCd.christmasDate + 'T' + (hCd.christmasTime || '09:00') + ':00+07:00') : '2026-12-25T09:00:00+07:00');
-    var cdShowSecs = hCd.showSeconds !== false;
-    var cdNumColor = hCd.numberColor || '#FFFFFF';
-    var cdLabelColor = hCd.labelColor || '#D9B66F';
-  %>
-  <% if (showHomeCountdown) { %>
+  <!-- ========== ADVEN & NATAL COUNTDOWN FALLBACK SECTION (jika banner dimatikan) ========== -->
+  <% if (showHomeCountdown && !showHomeBanner) { %>
   <section class="section" style="padding: 2.5rem 0 1rem; background: linear-gradient(180deg, var(--off-white) 0%, #e8e4dc 100%);" data-aos="fade-up">
     <div class="container">
       <div class="an-countdown-hero an-cd--<%= cdStyle %>" id="anCountdownHero" data-target-date="<%= cdTarget %>" style="--an-cd-num-color: <%= cdNumColor %>; --an-cd-label-color: <%= cdLabelColor %>;">
