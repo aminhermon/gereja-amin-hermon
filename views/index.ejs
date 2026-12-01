@@ -57,7 +57,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <link rel="stylesheet" href="/css/style.min.css?v=75">
+  <link rel="stylesheet" href="/css/style.min.css?v=76">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
 </head>
 <body>
@@ -142,7 +142,7 @@
     var bannerMediaType = hBanner.mediaType || 'image';
     var bannerVideo = (typeof hBanner.video === 'string' && hBanner.video.trim()) ? hBanner.video.trim() : '';
     var isVideoBanner = bannerMediaType === 'video' && bannerVideo !== '';
-    var bannerBgImg = hBanner.image || '';
+    var bannerBgImg = (hBanner.image && hBanner.image !== '/images/hero-1.webp') ? hBanner.image : '/assets/images/gallery-christmas.png';
     var bannerOverlayOpacity = typeof hBanner.overlayOpacity !== 'undefined' ? (hBanner.overlayOpacity / 100) : 0.5;
     var bannerTextAlign = hBanner.textAlign || 'center';
 
@@ -178,10 +178,10 @@
   %>
   <% if (showHomeBanner) { %>
   <section class="an-holiday-banner an-hero-natal <%= isVideoBanner ? 'an-holiday-banner--video' : 'an-holiday-banner--image' %>" id="hero-adven-natal">
-    <% if (!isVideoBanner && bannerBgImg) { %>
-    <div class="an-hero-natal__backdrop" style="background-image:url('<%= imgUrl(bannerBgImg, '/assets/images/gallery-christmas.png') %>');"></div>
-    <% } %>
-    <div class="an-holiday-banner__overlay" style="background: rgba(10, 15, 30, <%= bannerOverlayOpacity * 0.65 %>);"></div>
+    <div class="an-hero-natal__backdrop">
+      <img src="<%= imgUrl(bannerBgImg, '/assets/images/gallery-christmas.png') %>" alt="" aria-hidden="true" class="an-hero-natal__backdrop-img" onerror="this.onerror=null; this.src='/assets/images/gallery-christmas.png';">
+    </div>
+    <div class="an-holiday-banner__overlay" style="background: rgba(10, 15, 30, <%= bannerOverlayOpacity * 0.7 %>);"></div>
 
     <div class="an-hero-natal__container">
       <!-- Bagian Atas Banner Natal: Badge, Judul, Subjudul, dan Countdown Natal -->

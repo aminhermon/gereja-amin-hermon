@@ -16417,11 +16417,17 @@ iframe {
 .an-hero-natal__backdrop {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
-  filter: blur(10px) brightness(0.45);
-  transform: scale(1.06);
   pointer-events: none;
+  overflow: hidden;
+}
+
+.an-hero-natal__backdrop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(6px) brightness(0.42);
+  transform: scale(1.06);
+  display: block;
 }
 
 .an-hero-natal__container {
@@ -16464,7 +16470,7 @@ iframe {
 }
 
 .an-countdown-hero--banner-top {
-  margin: 8px 0 0;
+  margin: 8px auto 0;
   padding: 14px 20px;
   max-width: 640px;
   width: 100%;
@@ -16505,6 +16511,8 @@ iframe {
 
 .an-hero-natal__media {
   width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -16513,13 +16521,17 @@ iframe {
 .an-holiday-banner__video-frame,
 .an-holiday-banner__image-frame {
   position: relative;
-  flex: 0 1 auto;
-  max-width: 100%;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px;
   border-radius: 16px;
   overflow: hidden;
-  border: 1.5px solid rgba(217, 182, 111, 0.48);
-  background: #070B14;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 32px rgba(217, 182, 111, 0.16);
+  border: 1.5px solid rgba(200, 169, 81, 0.45);
+  background: radial-gradient(circle at center, rgba(27, 42, 74, 0.72) 0%, rgba(10, 20, 36, 0.86) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 15px 38px rgba(0, 0, 0, 0.38), 0 0 28px rgba(217, 182, 111, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16533,6 +16545,7 @@ iframe {
   max-height: 68vh;
   max-height: 68dvh;
   object-fit: contain;
+  border-radius: 10px;
   display: block;
 }
 

@@ -2971,10 +2971,11 @@
       <% var an=(db && db.advenNatal) ? db.advenNatal : {}; var anTheme=an.theme || {}; var anCountdown=an.countdown ||
         {}; var anAnim=an.animation || {}; var anColors=anTheme.colors || { primary: '#D9B66F' , secondary: '#1B2A4A' ,
         accent: '#B91C1C' , background: '#0F172A' , text: '#FFFFFF' }; var anBanner=anTheme.banner || { enabled: true,
-        mediaType: 'video', image: '/images/hero-1.webp' , mobileImage: '' , video: '/assets/videos/adven-natal-banner.mp4', title: 'Selamat Menyambut Masa Adven & Hari Natal 2026' ,
+        mediaType: 'video', image: '/assets/images/gallery-christmas.png' , mobileImage: '' , video: '/assets/videos/adven-natal-banner.mp4', title: 'Selamat Menyambut Masa Adven & Hari Natal 2026' ,
         subtitle: 'Sebab seorang anak telah lahir untuk kita, seorang putera telah diberikan untuk kita; lambang pemerintahan ada di atas bahunya. (Yesaya 9:5)'
         , buttonText: 'Lihat Jadwal Ibadah' , buttonUrl: '/visit' , textAlign: 'center' , overlayOpacity: 50 };
         var anBannerMediaType = anBanner.mediaType || 'image';
+        var anBannerImgResolved = (anBanner.image && anBanner.image !== '/images/hero-1.webp') ? anBanner.image : '/assets/images/gallery-christmas.png';
         var anBannerVideo = (typeof anBanner.video === 'string' && anBanner.video.trim()) ? anBanner.video.trim() : '/assets/videos/adven-natal-banner.mp4';
         var anOrnaments=anTheme.ornaments || { pine: true, baubles: true, candle: true, snow:
         true, cornerDecor: true }; var anSnow=(anAnim.snow) ? anAnim.snow : { enabled: anAnim.snowEnabled !==false,
@@ -3010,20 +3011,11 @@
           td.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
           } catch(e) {}
 
-          var presetNames = {
-          'advent-purple': 'Advent Purple',
-          'christmas-gold': 'Christmas Gold',
-          'christmas-red': 'Christmas Red',
-          'midnight-christmas': 'Midnight Christmas'
-          };
-          var currentPresetName = presetNames[anTheme.preset] || 'Christmas Gold';
-
           // Count active animations
           var activeAnimCount = 0;
           if (anSnow.enabled) activeAnimCount++;
           if (anLights.enabled) activeAnimCount++;
           if (anAnim.candleGlow && anAnim.candleGlow.enabled) activeAnimCount++;
-          if (anAnim.sparkles && anAnim.sparkles.enabled) activeAnimCount++;
           %>
 
           <!-- ═══════════════ HEADER CARD ═══════════════ -->
@@ -3084,15 +3076,9 @@
                 <strong style="color:#E8D5A0;" id="anAdminSummaryCountdown">Menghitung...</strong>
               </div>
               <div style="display:flex; align-items:center; gap:6px; font-size:0.78rem;">
-                <span style="color:rgba(255,255,255,0.6);">🎨 Tema:</span>
-                <strong style="color:#C4B5FD;">
-                  <%= currentPresetName %>
-                </strong>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px; font-size:0.78rem;">
                 <span style="color:rgba(255,255,255,0.6);">✨ Animasi:</span>
                 <strong style="color:#93C5FD;">
-                  <%= activeAnimCount %>/7 aktif
+                  <%= activeAnimCount %>/3 aktif
                 </strong>
               </div>
             </div>
@@ -3171,84 +3157,13 @@
                 </div>
               </div>
 
-              <!-- Section: Preset Tema -->
+              <!-- Section: Warna Tema -->
               <div class="card" style="border-radius:14px; margin-bottom:16px; border:1px solid #E2E8F0;">
-                <h3
-                  style="font-size:0.95rem; font-weight:700; color:var(--navy); margin:0 0 12px; display:flex; align-items:center; gap:8px;">
-                  🎨 Preset Tema Visual</h3>
-                <div
-                  style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:14px;">
-                  <label
-                    style="border:2px solid <%= anTheme.preset === 'advent-purple' ? '#7C3AED' : '#E5E7EB' %>; border-radius:12px; padding:14px; cursor:pointer; background:<%= anTheme.preset === 'advent-purple' ? '#FAF5FF' : '#fff' %>; text-align:center; transition:all 0.2s;"
-                    onclick="applyPresetColors('advent-purple')">
-                    <input type="radio" name="preset" value="advent-purple" <%=anTheme.preset==='advent-purple'
-                      ? 'checked' : '' %> style="display:none;">
-                    <div style="display:flex; gap:4px; justify-content:center; margin-bottom:8px;">
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#7C3AED; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#D9B66F; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#1E1B4B; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                    </div>
-                    <strong style="font-size:0.82rem; color:#6B21A8; display:block;">Advent Purple</strong>
-                    <span style="font-size:0.7rem; color:#9CA3AF;">Ungu, Emas, Putih</span>
-                  </label>
-                  <label
-                    style="border:2px solid <%= (anTheme.preset === 'christmas-gold' || !anTheme.preset) ? '#D9B66F' : '#E5E7EB' %>; border-radius:12px; padding:14px; cursor:pointer; background:<%= (anTheme.preset === 'christmas-gold' || !anTheme.preset) ? '#FFFBEB' : '#fff' %>; text-align:center; transition:all 0.2s;"
-                    onclick="applyPresetColors('christmas-gold')">
-                    <input type="radio" name="preset" value="christmas-gold" <%=(anTheme.preset==='christmas-gold' ||
-                      !anTheme.preset) ? 'checked' : '' %> style="display:none;">
-                    <div style="display:flex; gap:4px; justify-content:center; margin-bottom:8px;">
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#D9B66F; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#1B2A4A; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#B45309; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                    </div>
-                    <strong style="font-size:0.82rem; color:#92400E; display:block;">Christmas Gold</strong>
-                    <span style="font-size:0.7rem; color:#9CA3AF;">Emas, Navy, Hangat</span>
-                  </label>
-                  <label
-                    style="border:2px solid <%= anTheme.preset === 'christmas-red' ? '#B91C1C' : '#E5E7EB' %>; border-radius:12px; padding:14px; cursor:pointer; background:<%= anTheme.preset === 'christmas-red' ? '#FEF2F2' : '#fff' %>; text-align:center; transition:all 0.2s;"
-                    onclick="applyPresetColors('christmas-red')">
-                    <input type="radio" name="preset" value="christmas-red" <%=anTheme.preset==='christmas-red'
-                      ? 'checked' : '' %> style="display:none;">
-                    <div style="display:flex; gap:4px; justify-content:center; margin-bottom:8px;">
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#B91C1C; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#D9B66F; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#064E3B; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                    </div>
-                    <strong style="font-size:0.82rem; color:#991B1B; display:block;">Christmas Red</strong>
-                    <span style="font-size:0.7rem; color:#9CA3AF;">Merah, Emas, Hijau</span>
-                  </label>
-                  <label
-                    style="border:2px solid <%= anTheme.preset === 'midnight-christmas' ? '#0284C7' : '#E5E7EB' %>; border-radius:12px; padding:14px; cursor:pointer; background:<%= anTheme.preset === 'midnight-christmas' ? '#F0F9FF' : '#fff' %>; text-align:center; transition:all 0.2s;"
-                    onclick="applyPresetColors('midnight-christmas')">
-                    <input type="radio" name="preset" value="midnight-christmas"
-                      <%=anTheme.preset==='midnight-christmas' ? 'checked' : '' %> style="display:none;">
-                    <div style="display:flex; gap:4px; justify-content:center; margin-bottom:8px;">
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#0F172A; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#F59E0B; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                      <span
-                        style="width:20px; height:20px; border-radius:50%; background:#0284C7; display:inline-block; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,0.15);"></span>
-                    </div>
-                    <strong style="font-size:0.82rem; color:#0369A1; display:block;">Midnight Christmas</strong>
-                    <span style="font-size:0.7rem; color:#9CA3AF;">Biru Malam, Emas</span>
-                  </label>
-                </div>
-
                 <!-- Color Pickers (Compact) -->
                 <details style="background:#F8FAFC; border-radius:10px; border:1px solid #E2E8F0; padding:12px;">
                   <summary
-                    style="font-weight:700; font-size:0.85rem; color:var(--navy); cursor:pointer; display:flex; align-items:center; gap:6px;">
-                    🎨 Kustomisasi Warna
+                    style="font-weight:700; font-size:0.9rem; color:var(--navy); cursor:pointer; display:flex; align-items:center; gap:6px;">
+                    🎨 Kustomisasi Warna Tema
                     <span style="display:inline-flex; gap:3px; margin-left:auto;">
                       <span
                         style="width:14px; height:14px; border-radius:50%; background:<%= anColors.primary %>; border:1px solid #ccc; display:inline-block;"></span>
@@ -3320,9 +3235,9 @@
                       </div>
                     </div>
                   </div>
-                  <button type="button" onclick="resetColorsToSelectedPreset()"
+                  <button type="button" onclick="resetAnColorsDefault()"
                     style="margin-top:10px; font-size:0.75rem; padding:4px 12px; border:1px solid #D1D5DB; background:#fff; border-radius:6px; cursor:pointer; color:#4B5563;">↺
-                    Reset ke Preset</button>
+                    Reset Warna Default</button>
                 </details>
               </div>
 
@@ -3354,25 +3269,26 @@
                   </div>
                 </div>
 
-                <!-- Panel Mode Gambar -->
-                <div id="anBannerImagePanel" style="display:<%= anBannerMediaType === 'image' ? 'grid' : 'none' %>; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                <!-- Panel Gambar / Background Video -->
+                <div id="anBannerImagePanel" style="display:grid; grid-template-columns:<%= anBannerMediaType === 'image' ? '1fr 1fr' : '1fr' %>; gap:12px; margin-bottom:12px;">
                   <div>
-                    <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Banner
-                      Desktop</label>
+                    <label id="anBannerPrimaryImgLabel" style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;"><%= anBannerMediaType === 'video' ? '🖼️ Gambar Background Video Banner' : 'Banner Desktop' %></label>
                     <input type="file" name="bannerImage" accept="image/*"
                       onchange="previewAdminBannerImage(this, 'bannerDesktopPreviewImg')" style="font-size:0.8rem;">
-                    <input type="hidden" name="bannerExistingImage" value="<%= anBanner.image || '' %>">
-                    <img id="bannerDesktopPreviewImg" src="<%= anBanner.image || '/images/hero-1.webp' %>"
+                    <input type="hidden" name="bannerExistingImage" value="<%= anBannerImgResolved %>">
+                    <img id="bannerDesktopPreviewImg" src="<%= anBannerImgResolved %>"
+                      onerror="this.onerror=null; this.src='/assets/images/gallery-christmas.png';"
                       style="width:100%; height:70px; object-fit:cover; border-radius:8px; border:1px solid #ddd; margin-top:6px;">
                   </div>
-                  <div>
+                  <div id="anBannerMobileImageWrap" style="display:<%= anBannerMediaType === 'image' ? 'block' : 'none' %>;">
                     <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Banner Mobile
                       <span style="color:#9CA3AF; font-weight:400;">(Opsional)</span></label>
                     <input type="file" name="bannerMobileImage" accept="image/*"
                       onchange="previewAdminBannerImage(this, 'bannerMobilePreviewImg')" style="font-size:0.8rem;">
                     <input type="hidden" name="bannerExistingMobileImage" value="<%= anBanner.mobileImage || '' %>">
                     <img id="bannerMobilePreviewImg"
-                      src="<%= anBanner.mobileImage || anBanner.image || '/images/hero-1.webp' %>"
+                      src="<%= anBanner.mobileImage || anBannerImgResolved %>"
+                      onerror="this.onerror=null; this.src='/assets/images/gallery-christmas.png';"
                       style="width:100%; height:70px; object-fit:cover; border-radius:8px; border:1px solid #ddd; margin-top:6px;">
                   </div>
                 </div>
@@ -3443,7 +3359,7 @@
 
                 <!-- Live Preview -->
                 <div id="anAdminBannerLiveCard"
-                  style="position:relative; min-height:140px; border-radius:12px; overflow:hidden; display:flex; align-items:center; gap:16px; padding:14px 16px; background-color:#0F172A; <%= anBannerMediaType === 'image' ? ('background-image:url(\'' + (anBanner.image || '/images/hero-1.webp') + '\'); background-size:cover; background-position:center;') : 'background:linear-gradient(135deg, #0F172A 0%, #1B2A4A 100%);' %>">
+                  style="position:relative; min-height:140px; border-radius:12px; overflow:hidden; display:flex; align-items:center; gap:16px; padding:14px 16px; background-color:#0F172A; background-image:url('<%= anBannerImgResolved %>'); background-size:cover; background-position:center;">
                   <div id="anAdminBannerOverlay"
                     style="position:absolute; inset:0; background:rgba(15,23,42,<%= (anBanner.overlayOpacity || 50) / 100 %>);">
                   </div>
@@ -4083,31 +3999,18 @@
         }
       })();
 
-      var PRESET_PALETTES = {
-        'advent-purple': { primary: '#7C3AED', secondary: '#1E1B4B', accent: '#D9B66F', background: '#0F0E17', text: '#FFFFFF' },
-        'christmas-gold': { primary: '#D9B66F', secondary: '#1B2A4A', accent: '#B45309', background: '#0B132B', text: '#FFFFFF' },
-        'christmas-red': { primary: '#B91C1C', secondary: '#064E3B', accent: '#D9B66F', background: '#1F0A0E', text: '#FFFFFF' },
-        'midnight-christmas': { primary: '#0F172A', secondary: '#0284C7', accent: '#F59E0B', background: '#020617', text: '#FFFFFF' }
-      };
-
-      function applyPresetColors(presetKey) {
-        var p = PRESET_PALETTES[presetKey];
-        if (!p) return;
-        document.getElementById('an_primary_color').value = p.primary;
-        document.getElementById('hex_primary').value = p.primary;
-        document.getElementById('an_secondary_color').value = p.secondary;
-        document.getElementById('hex_secondary').value = p.secondary;
-        document.getElementById('an_accent_color').value = p.accent;
-        document.getElementById('hex_accent').value = p.accent;
-        document.getElementById('an_background_color').value = p.background;
-        document.getElementById('hex_bg').value = p.background;
-        document.getElementById('an_text_color').value = p.text;
-        document.getElementById('hex_text').value = p.text;
-      }
-
-      function resetColorsToSelectedPreset() {
-        var sel = document.querySelector('input[name="preset"]:checked');
-        if (sel) applyPresetColors(sel.value);
+      function resetAnColorsDefault() {
+        var d = { primary: '#D9B66F', secondary: '#1B2A4A', accent: '#B91C1C', background: '#0F172A', text: '#FFFFFF' };
+        document.getElementById('an_primary_color').value = d.primary;
+        document.getElementById('hex_primary').value = d.primary;
+        document.getElementById('an_secondary_color').value = d.secondary;
+        document.getElementById('hex_secondary').value = d.secondary;
+        document.getElementById('an_accent_color').value = d.accent;
+        document.getElementById('hex_accent').value = d.accent;
+        document.getElementById('an_background_color').value = d.background;
+        document.getElementById('hex_bg').value = d.background;
+        document.getElementById('an_text_color').value = d.text;
+        document.getElementById('hex_text').value = d.text;
       }
 
       function updateHexLabel(input, targetId) {
@@ -4117,6 +4020,8 @@
 
       function toggleAnBannerMediaMode(mode) {
         var imgPanel = document.getElementById('anBannerImagePanel');
+        var mobileWrap = document.getElementById('anBannerMobileImageWrap');
+        var primaryImgLbl = document.getElementById('anBannerPrimaryImgLabel');
         var vidPanel = document.getElementById('anBannerVideoPanel');
         var imgLbl = document.getElementById('anModeImageLbl');
         var vidLbl = document.getElementById('anModeVideoLbl');
@@ -4124,7 +4029,12 @@
         var liveVidWrap = document.getElementById('anAdminBannerVideoWrap');
         var desktopImg = document.getElementById('bannerDesktopPreviewImg');
         var isVid = mode === 'video';
-        if (imgPanel) imgPanel.style.display = isVid ? 'none' : 'grid';
+        if (imgPanel) {
+          imgPanel.style.display = 'grid';
+          imgPanel.style.gridTemplateColumns = isVid ? '1fr' : '1fr 1fr';
+        }
+        if (mobileWrap) mobileWrap.style.display = isVid ? 'none' : 'block';
+        if (primaryImgLbl) primaryImgLbl.textContent = isVid ? '🖼️ Gambar Background Video Banner' : 'Banner Desktop';
         if (vidPanel) vidPanel.style.display = isVid ? 'block' : 'none';
         if (imgLbl) {
           imgLbl.style.borderColor = isVid ? '#E5E7EB' : '#D9B66F';
@@ -4135,14 +4045,10 @@
           vidLbl.style.background = isVid ? '#FFFBEB' : '#FAFAFA';
         }
         if (liveVidWrap) liveVidWrap.style.display = isVid ? 'flex' : 'none';
-        if (liveCard) {
-          if (isVid) {
-            liveCard.style.backgroundImage = 'linear-gradient(135deg, #0F172A 0%, #1B2A4A 100%)';
-          } else if (desktopImg) {
-            liveCard.style.backgroundImage = 'url("' + desktopImg.src + '")';
-            liveCard.style.backgroundSize = 'cover';
-            liveCard.style.backgroundPosition = 'center';
-          }
+        if (liveCard && desktopImg) {
+          liveCard.style.backgroundImage = 'url("' + desktopImg.src + '")';
+          liveCard.style.backgroundSize = 'cover';
+          liveCard.style.backgroundPosition = 'center';
         }
       }
 
@@ -4179,9 +4085,10 @@
           reader.onload = function (e) {
             if (img) img.src = e.target.result;
             var card = document.getElementById('anAdminBannerLiveCard');
-            var vidRadio = document.querySelector('input[name="banner_media_type"][value="video"]');
-            if (card && targetImgId === 'bannerDesktopPreviewImg' && !(vidRadio && vidRadio.checked)) {
+            if (card && targetImgId === 'bannerDesktopPreviewImg') {
               card.style.backgroundImage = 'url("' + e.target.result + '")';
+              card.style.backgroundSize = 'cover';
+              card.style.backgroundPosition = 'center';
             }
           };
           reader.readAsDataURL(input.files[0]);

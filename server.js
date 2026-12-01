@@ -523,6 +523,10 @@ function enrichMissingTopLevelKeys(targetDb) {
           targetDb.advenNatal.theme.banner.mediaType = 'video';
           modified = true;
         }
+        if (targetDb.advenNatal.theme.banner.image === '/images/hero-1.webp') {
+          targetDb.advenNatal.theme.banner.image = '/assets/images/gallery-christmas.png';
+          modified = true;
+        }
       }
     }
 
@@ -1530,7 +1534,7 @@ app.post('/admin/adven-natal/theme', requireAuth, upload.fields([
   const existingBanner = db.advenNatal.theme.banner || {};
   const bannerMediaType = req.body.banner_media_type === 'video' ? 'video' : 'image';
 
-  let bannerImg = existingBanner.image || '/images/hero-1.webp';
+  let bannerImg = existingBanner.image || '/assets/images/gallery-christmas.png';
   if (req.files && req.files.bannerImage && req.files.bannerImage[0]) {
     bannerImg = '/uploads/' + req.files.bannerImage[0].filename;
   } else if (req.body.bannerExistingImage) {
@@ -1553,8 +1557,6 @@ app.post('/admin/adven-natal/theme', requireAuth, upload.fields([
   if (bannerMediaType === 'video' && !bannerVideo) {
     bannerVideo = '/assets/videos/adven-natal-banner.mp4';
   }
-
-  const preset = req.body.preset || 'christmas-gold';
   
   db.advenNatal.theme = {
     ...db.advenNatal.theme,
@@ -1562,7 +1564,6 @@ app.post('/admin/adven-natal/theme', requireAuth, upload.fields([
     activeMode: activeMode,
     startDate: (req.body.startDate || '2026-11-29T00:00').trim(),
     endDate: (req.body.endDate || '2027-01-06T23:59').trim(),
-    preset: preset,
     liturgiWeek: req.body.liturgiWeek || 'natal',
     colors: {
       primary: (req.body.primary_color || '#D9B66F').trim(),

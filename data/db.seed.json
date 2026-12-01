@@ -744,7 +744,6 @@
       "activeMode": "manual_on",
       "startDate": "2026-11-29T00:00",
       "endDate": "2027-01-06T23:59",
-      "preset": "christmas-gold",
       "colors": {
         "primary": "#D9B66F",
         "secondary": "#1B2A4A",
@@ -754,7 +753,7 @@
       },
       "banner": {
         "enabled": true,
-        "image": "/images/hero-1.webp",
+        "image": "/assets/images/gallery-christmas.png",
         "mobileImage": "",
         "title": "Selamat Menyambut Masa Adven & Hari Natal 2026",
         "subtitle": "Sebab seorang anak telah lahir untuk kita, seorang putera telah diberikan untuk kita; lambang pemerintahan ada di atas bahunya. (Yesaya 9:5)",
