@@ -922,6 +922,40 @@ function initFloatingEventBanner() {
    ========================================= */
 
 function initAdvenNatal() {
+  // ---- 0. HOLIDAY BANNER VIDEO CONTROLS ----
+  var bannerVideo = document.getElementById('anHolidayBannerVideo');
+  var videoPlayBtn = document.getElementById('anVideoPlayBtn');
+  var videoMuteBtn = document.getElementById('anVideoMuteBtn');
+
+  if (bannerVideo) {
+    if (videoPlayBtn) {
+      videoPlayBtn.addEventListener('click', function() {
+        if (bannerVideo.paused) {
+          bannerVideo.play().catch(function() {});
+          videoPlayBtn.textContent = '⏸️';
+          videoPlayBtn.setAttribute('title', 'Jeda Video');
+        } else {
+          bannerVideo.pause();
+          videoPlayBtn.textContent = '▶️';
+          videoPlayBtn.setAttribute('title', 'Putar Video');
+        }
+      });
+    }
+    if (videoMuteBtn) {
+      videoMuteBtn.addEventListener('click', function() {
+        bannerVideo.muted = !bannerVideo.muted;
+        if (!bannerVideo.muted) {
+          bannerVideo.volume = 0.85;
+          videoMuteBtn.textContent = '🔊 Suara: Nyala';
+          videoMuteBtn.setAttribute('title', 'Matikan Suara');
+        } else {
+          videoMuteBtn.textContent = '🔇 Nyalakan Suara';
+          videoMuteBtn.setAttribute('title', 'Nyalakan Suara');
+        }
+      });
+    }
+  }
+
   // ---- 1. SNOWFALL & PARTICLES ENGINE (Canvas 60fps) ----
   var snowCanvas = document.getElementById('anSnowCanvas');
   var snowToggle = document.getElementById('anSnowToggle');

@@ -514,6 +514,15 @@ function enrichMissingTopLevelKeys(targetDb) {
       if (targetDb.advenNatal.theme && !targetDb.advenNatal.theme.banner && seedDb.advenNatal.theme.banner) {
         targetDb.advenNatal.theme.banner = JSON.parse(JSON.stringify(seedDb.advenNatal.theme.banner));
         modified = true;
+      } else if (targetDb.advenNatal.theme && targetDb.advenNatal.theme.banner) {
+        if (typeof targetDb.advenNatal.theme.banner.video === 'undefined') {
+          targetDb.advenNatal.theme.banner.video = '/assets/videos/adven-natal-banner.mp4';
+          modified = true;
+        }
+        if (typeof targetDb.advenNatal.theme.banner.mediaType === 'undefined') {
+          targetDb.advenNatal.theme.banner.mediaType = 'video';
+          modified = true;
+        }
       }
     }
 
@@ -1507,10 +1516,11 @@ app.post('/admin/adven-natal/toggle-quick', requireAuth, (req, res) => {
   res.redirect('/admin?tab=adven-natal&msg=' + encodeURIComponent('Status tema Adven & Natal diubah ke: ' + statusLabel));
 });
 
-// Update Pengaturan Tema Website (with Multer image uploads)
+// Update Pengaturan Tema Website (with Multer image & video uploads)
 app.post('/admin/adven-natal/theme', requireAuth, upload.fields([
   { name: 'bannerImage', maxCount: 1 },
-  { name: 'bannerMobileImage', maxCount: 1 }
+  { name: 'bannerMobileImage', maxCount: 1 },
+  { name: 'bannerVideo', maxCount: 1 }
 ]), (req, res) => {
   const db = getDB();
   if (!db.advenNatal || typeof db.advenNatal !== 'object') db.advenNatal = {};
@@ -1518,6 +1528,7 @@ app.post('/admin/adven-natal/theme', requireAuth, upload.fields([
 
   const activeMode = req.body.activeMode || 'auto';
   const existingBanner = db.advenNatal.theme.banner || {};
+  const bannerMediaType = req.body.banner_media_type === 'video' ? 'video' : 'image';
 
   let bannerImg = existingBanner.image || '/images/hero-1.webp';
   if (req.files && req.files.bannerImage && req.files.bannerImage[0]) {
@@ -1531,6 +1542,16 @@ app.post('/admin/adven-natal/theme', requireAuth, upload.fields([
     bannerMobileImg = '/uploads/' + req.files.bannerMobileImage[0].filename;
   } else if (req.body.bannerExistingMobileImage) {
     bannerMobileImg = req.body.bannerExistingMobileImage.trim();
+  }
+
+  let bannerVideo = typeof existingBanner.video === 'string' ? existingBanner.video : '/assets/videos/adven-natal-banner.mp4';
+  if (req.files && req.files.bannerVideo && req.files.bannerVideo[0]) {
+    bannerVideo = '/uploads/' + req.files.bannerVideo[0].filename;
+  } else if (typeof req.body.bannerExistingVideo === 'string') {
+    bannerVideo = req.body.bannerExistingVideo.trim();
+  }
+  if (bannerMediaType === 'video' && !bannerVideo) {
+    bannerVideo = '/assets/videos/adven-natal-banner.mp4';
   }
 
   const preset = req.body.preset || 'christmas-gold';
@@ -1552,8 +1573,10 @@ app.post('/admin/adven-natal/theme', requireAuth, upload.fields([
     },
     banner: {
       enabled: req.body.banner_enabled === 'on',
+      mediaType: bannerMediaType,
       image: bannerImg,
       mobileImage: bannerMobileImg,
+      video: bannerVideo,
       title: (req.body.banner_title || 'Selamat Menyambut Masa Adven & Hari Natal 2026').trim(),
       subtitle: (req.body.banner_subtitle || '').trim(),
       buttonText: (req.body.banner_button_text || '').trim(),

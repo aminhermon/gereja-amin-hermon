@@ -761,7 +761,9 @@
         "buttonText": "Lihat Jadwal Ibadah",
         "buttonUrl": "/visit",
         "textAlign": "center",
-        "overlayOpacity": 50
+        "overlayOpacity": 50,
+        "mediaType": "video",
+        "video": "/assets/videos/adven-natal-banner.mp4"
       },
       "ornaments": {
         "stars": false,

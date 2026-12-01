@@ -2971,11 +2971,12 @@
       <% var an=(db && db.advenNatal) ? db.advenNatal : {}; var anTheme=an.theme || {}; var anCountdown=an.countdown ||
         {}; var anAnim=an.animation || {}; var anColors=anTheme.colors || { primary: '#D9B66F' , secondary: '#1B2A4A' ,
         accent: '#B91C1C' , background: '#0F172A' , text: '#FFFFFF' }; var anBanner=anTheme.banner || { enabled: true,
-        image: '/images/hero-1.webp' , mobileImage: '' , title: 'Selamat Menyambut Masa Adven & Hari Natal 2026' ,
+        mediaType: 'video', image: '/images/hero-1.webp' , mobileImage: '' , video: '/assets/videos/adven-natal-banner.mp4', title: 'Selamat Menyambut Masa Adven & Hari Natal 2026' ,
         subtitle: 'Sebab seorang anak telah lahir untuk kita, seorang putera telah diberikan untuk kita; lambang pemerintahan ada di atas bahunya. (Yesaya 9:5)'
-        , buttonText: 'Lihat Jadwal Ibadah' , buttonUrl: '/visit' , textAlign: 'center' , overlayOpacity: 50 }; var
-        anOrnaments=anTheme.ornaments || { stars: true, pine: true, baubles: true, candle: true, snow: true, goldenGlow:
-        true, cornerDecor: true }; var anOrnaments=anTheme.ornaments || { pine: true, baubles: true, candle: true, snow:
+        , buttonText: 'Lihat Jadwal Ibadah' , buttonUrl: '/visit' , textAlign: 'center' , overlayOpacity: 50 };
+        var anBannerMediaType = anBanner.mediaType || 'image';
+        var anBannerVideo = (typeof anBanner.video === 'string' && anBanner.video.trim()) ? anBanner.video.trim() : '/assets/videos/adven-natal-banner.mp4';
+        var anOrnaments=anTheme.ornaments || { pine: true, baubles: true, candle: true, snow:
         true, cornerDecor: true }; var anSnow=(anAnim.snow) ? anAnim.snow : { enabled: anAnim.snowEnabled !==false,
         intensity: anAnim.snowIntensity || 'medium' , speed: anAnim.snowSpeed || 'gentle' , particleSize: 'medium' ,
         particleCount: 60, area: 'full_page' }; var anLights=(anAnim.lights) ? anAnim.lights : { enabled:
@@ -3338,7 +3339,23 @@
                   </label>
                 </div>
 
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                <!-- Mode Media Banner: Gambar vs Video -->
+                <div style="margin-bottom:14px;">
+                  <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:6px;">Mode Tampilan Banner</label>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <label id="anModeImageLbl" style="display:flex; align-items:center; gap:8px; cursor:pointer; padding:10px 12px; border-radius:10px; border:2px solid <%= anBannerMediaType === 'image' ? '#D9B66F' : '#E5E7EB' %>; background:<%= anBannerMediaType === 'image' ? '#FFFBEB' : '#FAFAFA' %>; font-size:0.84rem; font-weight:600; color:var(--navy);">
+                      <input type="radio" name="banner_media_type" value="image" <%= anBannerMediaType === 'image' ? 'checked' : '' %> onchange="toggleAnBannerMediaMode('image')">
+                      <span>🖼️ Mode Gambar</span>
+                    </label>
+                    <label id="anModeVideoLbl" style="display:flex; align-items:center; gap:8px; cursor:pointer; padding:10px 12px; border-radius:10px; border:2px solid <%= anBannerMediaType === 'video' ? '#D9B66F' : '#E5E7EB' %>; background:<%= anBannerMediaType === 'video' ? '#FFFBEB' : '#FAFAFA' %>; font-size:0.84rem; font-weight:600; color:var(--navy);">
+                      <input type="radio" name="banner_media_type" value="video" <%= anBannerMediaType === 'video' ? 'checked' : '' %> onchange="toggleAnBannerMediaMode('video')">
+                      <span>🎬 Mode Video Banner</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Panel Mode Gambar -->
+                <div id="anBannerImagePanel" style="display:<%= anBannerMediaType === 'image' ? 'grid' : 'none' %>; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
                   <div>
                     <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Banner
                       Desktop</label>
@@ -3357,6 +3374,26 @@
                     <img id="bannerMobilePreviewImg"
                       src="<%= anBanner.mobileImage || anBanner.image || '/images/hero-1.webp' %>"
                       style="width:100%; height:70px; object-fit:cover; border-radius:8px; border:1px solid #ddd; margin-top:6px;">
+                  </div>
+                </div>
+
+                <!-- Panel Mode Video Banner -->
+                <div id="anBannerVideoPanel" style="display:<%= anBannerMediaType === 'video' ? 'block' : 'none' %>; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:12px; padding:12px; margin-bottom:12px;">
+                  <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+                    <div style="background:#070B14; border-radius:10px; border:1px solid rgba(217,182,111,0.5); padding:4px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;">
+                      <video id="bannerVideoPreviewEl" src="<%= anBannerVideo %>" controls muted playsinline style="width:auto; max-width:220px; max-height:200px; object-fit:contain; display:block; border-radius:6px;"></video>
+                    </div>
+                    <div style="flex:1; min-width:220px;">
+                      <label style="font-size:0.82rem; font-weight:700; color:var(--navy); display:block; margin-bottom:4px;">🎬 File Video Banner Adven & Natal</label>
+                      <input type="file" name="bannerVideo" accept="video/mp4,video/webm,video/ogg,video/quicktime"
+                        onchange="previewAdminBannerVideo(this)" style="font-size:0.8rem; margin-bottom:6px; width:100%;">
+                      <input type="hidden" id="an_banner_existing_video" name="bannerExistingVideo" value="<%= anBannerVideo %>">
+                      <div style="font-size:0.74rem; color:#475569; margin-bottom:6px; word-break:break-all;">
+                        Video aktif: <code id="anBannerVideoPathLabel" style="background:#E2E8F0; padding:1px 5px; border-radius:4px;"><%= anBannerVideo %></code>
+                      </div>
+                      <button type="button" onclick="useDefaultAnBannerVideo()" style="font-size:0.74rem; padding:4px 10px; border:1px solid #CBD5E1; background:#fff; border-radius:6px; cursor:pointer; color:var(--navy); font-weight:600;">↺ Pakai Video Default Natal</button>
+                      <p style="font-size:0.72rem; color:#64748B; margin:6px 0 0; line-height:1.4;">Video ditampilkan penuh & menyeluruh (tidak terpotong) di halaman beranda, otomatis berputar lembut dengan tombol audio untuk jemaat.</p>
+                    </div>
                   </div>
                 </div>
 
@@ -3406,12 +3443,17 @@
 
                 <!-- Live Preview -->
                 <div id="anAdminBannerLiveCard"
-                  style="position:relative; height:140px; border-radius:12px; overflow:hidden; display:flex; align-items:center; background-image:url('<%= anBanner.image || '/images/hero-1.webp' %>'); background-size:cover; background-position:center;">
+                  style="position:relative; min-height:140px; border-radius:12px; overflow:hidden; display:flex; align-items:center; gap:16px; padding:14px 16px; background-color:#0F172A; <%= anBannerMediaType === 'image' ? ('background-image:url(\'' + (anBanner.image || '/images/hero-1.webp') + '\'); background-size:cover; background-position:center;') : 'background:linear-gradient(135deg, #0F172A 0%, #1B2A4A 100%);' %>">
                   <div id="anAdminBannerOverlay"
                     style="position:absolute; inset:0; background:rgba(15,23,42,<%= (anBanner.overlayOpacity || 50) / 100 %>);">
                   </div>
+                  <div id="anAdminBannerVideoWrap"
+                    style="position:relative; z-index:2; display:<%= anBannerMediaType === 'video' ? 'flex' : 'none' %>; align-items:center; justify-content:center; background:#070B14; border:1px solid rgba(217,182,111,0.5); border-radius:8px; overflow:hidden; flex:0 0 auto;">
+                    <video id="anAdminLivePreviewVideo" src="<%= anBannerVideo %>" autoplay muted loop playsinline
+                      style="width:auto; max-width:120px; max-height:130px; object-fit:contain; display:block;"></video>
+                  </div>
                   <div id="anAdminBannerInner"
-                    style="position:relative; z-index:2; width:100%; padding:16px; text-align:<%= anBanner.textAlign || 'center' %>; color:#fff;">
+                    style="position:relative; z-index:2; flex:1; padding:4px 0; text-align:<%= anBanner.textAlign || 'center' %>; color:#fff;">
                     <h4 id="anPrevTitle" style="font-size:1rem; font-weight:700; margin:0 0 4px; color:#fff;">
                       <%= anBanner.title || 'Selamat Menyambut Masa Adven & Hari Natal 2026' %>
                     </h4>
@@ -4073,6 +4115,63 @@
         if (t) t.value = input.value.toUpperCase();
       }
 
+      function toggleAnBannerMediaMode(mode) {
+        var imgPanel = document.getElementById('anBannerImagePanel');
+        var vidPanel = document.getElementById('anBannerVideoPanel');
+        var imgLbl = document.getElementById('anModeImageLbl');
+        var vidLbl = document.getElementById('anModeVideoLbl');
+        var liveCard = document.getElementById('anAdminBannerLiveCard');
+        var liveVidWrap = document.getElementById('anAdminBannerVideoWrap');
+        var desktopImg = document.getElementById('bannerDesktopPreviewImg');
+        var isVid = mode === 'video';
+        if (imgPanel) imgPanel.style.display = isVid ? 'none' : 'grid';
+        if (vidPanel) vidPanel.style.display = isVid ? 'block' : 'none';
+        if (imgLbl) {
+          imgLbl.style.borderColor = isVid ? '#E5E7EB' : '#D9B66F';
+          imgLbl.style.background = isVid ? '#FAFAFA' : '#FFFBEB';
+        }
+        if (vidLbl) {
+          vidLbl.style.borderColor = isVid ? '#D9B66F' : '#E5E7EB';
+          vidLbl.style.background = isVid ? '#FFFBEB' : '#FAFAFA';
+        }
+        if (liveVidWrap) liveVidWrap.style.display = isVid ? 'flex' : 'none';
+        if (liveCard) {
+          if (isVid) {
+            liveCard.style.backgroundImage = 'linear-gradient(135deg, #0F172A 0%, #1B2A4A 100%)';
+          } else if (desktopImg) {
+            liveCard.style.backgroundImage = 'url("' + desktopImg.src + '")';
+            liveCard.style.backgroundSize = 'cover';
+            liveCard.style.backgroundPosition = 'center';
+          }
+        }
+      }
+
+      function previewAdminBannerVideo(input) {
+        if (input.files && input.files[0]) {
+          var url = URL.createObjectURL(input.files[0]);
+          var prev = document.getElementById('bannerVideoPreviewEl');
+          var livePrev = document.getElementById('anAdminLivePreviewVideo');
+          var lbl = document.getElementById('anBannerVideoPathLabel');
+          if (prev) prev.src = url;
+          if (livePrev) livePrev.src = url;
+          if (lbl) lbl.textContent = input.files[0].name + ' (Belum disimpan)';
+        }
+      }
+
+      function useDefaultAnBannerVideo() {
+        var defPath = '/assets/videos/adven-natal-banner.mp4';
+        var hidden = document.getElementById('an_banner_existing_video');
+        var prev = document.getElementById('bannerVideoPreviewEl');
+        var livePrev = document.getElementById('anAdminLivePreviewVideo');
+        var lbl = document.getElementById('anBannerVideoPathLabel');
+        var fileInput = document.querySelector('input[name="bannerVideo"]');
+        if (fileInput) fileInput.value = '';
+        if (hidden) hidden.value = defPath;
+        if (prev) prev.src = defPath;
+        if (livePrev) livePrev.src = defPath;
+        if (lbl) lbl.textContent = defPath;
+      }
+
       function previewAdminBannerImage(input, targetImgId) {
         var img = document.getElementById(targetImgId);
         if (input.files && input.files[0]) {
@@ -4080,7 +4179,8 @@
           reader.onload = function (e) {
             if (img) img.src = e.target.result;
             var card = document.getElementById('anAdminBannerLiveCard');
-            if (card && targetImgId === 'bannerDesktopPreviewImg') {
+            var vidRadio = document.querySelector('input[name="banner_media_type"][value="video"]');
+            if (card && targetImgId === 'bannerDesktopPreviewImg' && !(vidRadio && vidRadio.checked)) {
               card.style.backgroundImage = 'url("' + e.target.result + '")';
             }
           };

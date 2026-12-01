@@ -57,7 +57,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <link rel="stylesheet" href="/css/style.min.css?v=73">
+  <link rel="stylesheet" href="/css/style.min.css?v=74">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
 </head>
 <body>
@@ -139,6 +139,9 @@
       (anDataHome.theme.showBanner)
     );
     var hBanner = (anDataHome && anDataHome.theme && anDataHome.theme.banner) ? anDataHome.theme.banner : {};
+    var bannerMediaType = hBanner.mediaType || 'image';
+    var bannerVideo = (typeof hBanner.video === 'string' && hBanner.video.trim()) ? hBanner.video.trim() : '';
+    var isVideoBanner = bannerMediaType === 'video' && bannerVideo !== '';
     var bannerBgImg = hBanner.image || '';
     var bannerOverlayOpacity = typeof hBanner.overlayOpacity !== 'undefined' ? (hBanner.overlayOpacity / 100) : 0.5;
     var bannerTextAlign = hBanner.textAlign || 'center';
@@ -163,6 +166,49 @@
   </style>
   <% } %>
   <% if (showHomeBanner) { %>
+  <% if (isVideoBanner) { %>
+  <div class="an-holiday-banner an-holiday-banner--video" style="margin-top: var(--nav-height);">
+    <div class="an-holiday-banner__overlay" style="background: rgba(10, 15, 30, <%= bannerOverlayOpacity * 0.55 %>);"></div>
+    <div class="an-holiday-banner__video-layout">
+      <div class="an-holiday-banner__video-frame">
+        <video id="anHolidayBannerVideo" class="an-holiday-banner__video" autoplay muted loop playsinline preload="auto">
+          <source src="<%= imgUrl(bannerVideo) %>" type="<%= bannerVideo.endsWith('.webm') ? 'video/webm' : (bannerVideo.endsWith('.ogg') ? 'video/ogg' : 'video/mp4') %>">
+        </video>
+        <div class="an-holiday-banner__video-controls">
+          <button type="button" id="anVideoPlayBtn" class="an-holiday-banner__vctrl" aria-label="Jeda atau putar video" title="Putar / Jeda">⏸️</button>
+          <button type="button" id="anVideoMuteBtn" class="an-holiday-banner__vctrl" aria-label="Nyalakan atau matikan suara" title="Suara: Mati">🔇 Nyalakan Suara</button>
+        </div>
+      </div>
+
+      <div class="an-holiday-banner__video-info" style="text-align: <%= bannerTextAlign %>; align-items: <%= bannerTextAlign === 'left' ? 'flex-start' : (bannerTextAlign === 'right' ? 'flex-end' : 'center') %>;">
+        <% if (anDataHome.theme.showLiturgiBadge || (anDataHome.theme.ornaments && anDataHome.theme.ornaments.candle)) { %>
+        <div class="an-holiday-banner__badge">
+          <span class="an-liturgi-flame"></span>
+          <span>
+            <% if (anDataHome.theme.liturgiWeek === 'adven-1') { %>Adven I — Harapan
+            <% } else if (anDataHome.theme.liturgiWeek === 'adven-2') { %>Adven II — Perdamaian
+            <% } else if (anDataHome.theme.liturgiWeek === 'adven-3') { %>Adven III — Sukacita
+            <% } else if (anDataHome.theme.liturgiWeek === 'adven-4') { %>Adven IV — Kasih
+            <% } else { %>⭐ Hari Natal — Lilin Kristus
+            <% } %>
+          </span>
+        </div>
+        <% } %>
+
+        <h3 class="an-holiday-banner__title an-holiday-banner__title--video"><%= hBanner.title || anDataHome.theme.bannerText || 'Selamat Menyambut Masa Adven & Hari Natal 2026' %></h3>
+        <% if (hBanner.subtitle || anDataHome.theme.bannerSubtext) { %>
+        <p class="an-holiday-banner__subtext an-holiday-banner__subtext--video"><%= hBanner.subtitle || anDataHome.theme.bannerSubtext %></p>
+        <% } %>
+
+        <% if (hBanner.buttonText && hBanner.buttonUrl) { %>
+        <a href="<%= hBanner.buttonUrl %>" class="an-holiday-banner__btn">
+          <%= hBanner.buttonText %> →
+        </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <% } else { %>
   <div class="an-holiday-banner <%= bannerBgImg ? 'an-holiday-banner--custom-bg' : '' %>" style="margin-top: var(--nav-height); <%= bannerBgImg ? 'background-image:url(' + bannerBgImg + '); position:relative;' : '' %>">
     <% if (bannerBgImg) { %>
     <div class="an-holiday-banner__overlay" style="background: rgba(15, 23, 42, <%= bannerOverlayOpacity %>);"></div>
@@ -201,6 +247,7 @@
       </div>
     </div>
   </div>
+  <% } %>
   <% } %>
 
   <!-- ========== HERO SECTION (Full Screen) ========== -->
@@ -522,7 +569,7 @@
   <%- include('partials/footer') %>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="/js/main.min.js?v=34" defer></script>
+  <script src="/js/main.min.js?v=35" defer></script>
   <script>
     // News data for modal
     const newsData = <%- JSON.stringify(home.news || []) %>;
