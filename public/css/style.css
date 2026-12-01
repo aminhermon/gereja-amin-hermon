@@ -16518,7 +16518,21 @@ iframe {
   align-items: center;
 }
 
-.an-holiday-banner__video-frame,
+.an-holiday-banner__video-frame {
+  position: relative;
+  width: fit-content;
+  max-width: min(100%, 640px);
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .an-holiday-banner__image-frame {
   position: relative;
   width: 100%;
@@ -16537,7 +16551,17 @@ iframe {
   justify-content: center;
 }
 
-.an-holiday-banner__video,
+.an-holiday-banner__video {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 68vh;
+  max-height: 68dvh;
+  object-fit: contain;
+  border-radius: 12px;
+  display: block;
+}
+
 .an-holiday-banner__image {
   width: auto;
   height: auto;

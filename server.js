@@ -1566,11 +1566,11 @@ app.post('/admin/adven-natal/theme', requireAuth, upload.fields([
     endDate: (req.body.endDate || '2027-01-06T23:59').trim(),
     liturgiWeek: req.body.liturgiWeek || 'natal',
     colors: {
-      primary: (req.body.primary_color || '#D9B66F').trim(),
-      secondary: (req.body.secondary_color || '#1B2A4A').trim(),
-      accent: (req.body.accent_color || '#B91C1C').trim(),
-      background: (req.body.background_color || '#0F172A').trim(),
-      text: (req.body.text_color || '#FFFFFF').trim()
+      primary: '#D9B66F',
+      secondary: '#1B2A4A',
+      accent: '#B91C1C',
+      background: '#0F172A',
+      text: '#FFFFFF'
     },
     banner: {
       enabled: req.body.banner_enabled === 'on',
