@@ -14460,19 +14460,22 @@ blockquote::before {
   font-size: 0.65rem;
 }
 
-/* Desktop Widescreen 16:9 */
+/* Desktop: Fullscreen seukuran Hero Banner Beranda (100vw x 100vh) */
 @media (min-width: 769px) {
   .feb-expanded {
-    padding: 24px;
+    padding: 0;
   }
 
   .feb-expanded__card {
-    width: min(92vw, 960px, calc((100vh - 48px) * 16 / 9));
-    width: min(92vw, 960px, calc((100dvh - 48px) * 16 / 9));
-    max-width: 960px;
-    aspect-ratio: 16 / 9;
-    max-height: calc(100vh - 48px);
-    max-height: calc(100dvh - 48px);
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 1fr);
@@ -14480,12 +14483,21 @@ blockquote::before {
   }
 
   .feb-expanded__card:has(.feb-expanded__poster) {
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+
+  .feb-expanded__close {
+    top: 24px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    font-size: 1.7rem;
   }
 
   .feb-expanded__poster {
     height: 100%;
     min-height: 0;
+    background: linear-gradient(135deg, #0F1D35, #1c3254);
   }
 
   .feb-expanded__poster img {
@@ -14496,7 +14508,7 @@ blockquote::before {
   }
 
   .feb-expanded__body {
-    padding: 24px 28px;
+    padding: clamp(40px, 5vw, 80px) clamp(32px, 4vw, 72px);
     min-height: 0;
     overflow-y: auto;
     display: flex;
@@ -14512,7 +14524,7 @@ blockquote::before {
   }
 
   .feb-expanded__card:not(:has(.feb-expanded__poster)) .feb-expanded__body {
-    max-width: 640px;
+    max-width: 900px;
     margin: 0 auto;
     width: 100%;
     text-align: center;
@@ -14528,35 +14540,71 @@ blockquote::before {
   }
 
   .feb-expanded__header-row {
-    padding-right: 40px;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
+    padding-right: 56px;
+    gap: 16px;
+    margin-bottom: clamp(20px, 2.5vh, 32px);
+    padding-bottom: clamp(16px, 2vh, 24px);
+  }
+
+  .feb-expanded__logo {
+    width: clamp(56px, 4.5vw, 72px);
+    height: clamp(56px, 4.5vw, 72px);
+  }
+
+  .feb-expanded__label {
+    font-size: clamp(0.8rem, 0.9vw, 1rem);
+    letter-spacing: 3px;
+  }
+
+  .feb-expanded__church {
+    font-size: clamp(0.9rem, 1vw, 1.1rem);
   }
 
   .feb-expanded__title {
-    font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+    font-size: clamp(2rem, 3.2vw, 3.4rem);
+    line-height: 1.2;
+    margin-bottom: clamp(14px, 2vh, 24px);
   }
 
   .feb-expanded__desc {
-    font-size: 0.86rem;
-    margin-bottom: 14px;
+    font-size: clamp(1rem, 1.15vw, 1.25rem);
+    line-height: 1.7;
+    margin-bottom: clamp(20px, 3vh, 36px);
   }
 
   .feb-expanded__info {
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 14px;
+    margin-bottom: clamp(24px, 3.5vh, 40px);
+  }
+
+  .feb-expanded__info-item {
+    font-size: clamp(0.95rem, 1.05vw, 1.15rem);
+    gap: 12px;
+  }
+
+  .feb-expanded__info-item svg {
+    width: 22px;
+    height: 22px;
   }
 
   .feb-expanded__countdown {
     width: 100%;
-    gap: 6px;
+    gap: clamp(8px, 1vw, 16px);
   }
 
   .feb-expanded__countdown .feb__cd-unit {
     flex: 1;
-    min-width: 50px;
-    max-width: 68px;
-    padding: 8px 4px;
+    min-width: 72px;
+    max-width: 120px;
+    padding: clamp(12px, 1.6vh, 20px) 8px;
+  }
+
+  .feb-expanded__countdown .feb__cd-num {
+    font-size: clamp(1.8rem, 2.6vw, 2.8rem);
+  }
+
+  .feb-expanded__countdown .feb__cd-label {
+    font-size: clamp(0.72rem, 0.8vw, 0.9rem);
   }
 }
 
