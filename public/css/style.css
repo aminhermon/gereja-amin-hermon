@@ -16567,14 +16567,21 @@ iframe {
 }
 
 .an-holiday-banner__video-frame {
+  /* Rasio 1:1 — video ditampilkan utuh (contain) di dalam kotak persegi */
   position: relative;
-  width: fit-content;
-  max-width: min(100%, 640px);
+  width: min(100%, 640px, 72vh);
+  width: min(100%, 640px, 72dvh);
+  max-width: 640px;
+  aspect-ratio: 1 / 1;
   margin: 0 auto;
   padding: 0;
   border: none;
-  background: transparent;
-  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at center, rgba(27, 42, 74, 0.55) 0%, rgba(8, 14, 28, 0.82) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 15px 38px rgba(0, 0, 0, 0.35);
+  border-radius: 16px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -16600,13 +16607,13 @@ iframe {
 }
 
 .an-holiday-banner__video {
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   max-width: 100%;
-  max-height: 68vh;
-  max-height: 68dvh;
+  max-height: 100%;
   object-fit: contain;
-  border-radius: 12px;
+  object-position: center;
+  border-radius: 0;
   display: block;
 }
 
@@ -16708,10 +16715,15 @@ iframe {
     font-size: 1.2rem;
   }
 
-  .an-holiday-banner__video,
   .an-holiday-banner__image {
     max-height: 62vh;
     max-height: 62dvh;
+  }
+
+  .an-holiday-banner__video-frame {
+    width: min(100%, 62vh);
+    width: min(100%, 62dvh);
+    border-radius: 14px;
   }
 }
 
