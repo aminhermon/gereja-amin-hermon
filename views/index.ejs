@@ -57,7 +57,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-  <link rel="stylesheet" href="/css/style.min.css?v=80">
+  <link rel="stylesheet" href="/css/style.min.css?v=81">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
 </head>
 <body>
@@ -170,7 +170,8 @@
       !anDataHome.countdown.position || anDataHome.countdown.position === 'hero' || anDataHome.countdown.position === 'dedicated'
     );
     var hCd = (anDataHome && anDataHome.countdown) ? anDataHome.countdown : {};
-    var cdStyle = hCd.style || 'glassmorphism';
+    var validCdStyles = ['evergreen-crimson', 'royal-gold', 'velvet-crimson', 'winter-frost'];
+    var cdStyle = validCdStyles.indexOf(hCd.style) !== -1 ? hCd.style : 'evergreen-crimson';
     var cdTarget = hCd.targetDate || (hCd.christmasDate ? (hCd.christmasDate + 'T' + (hCd.christmasTime || '09:00') + ':00+07:00') : '2026-12-25T09:00:00+07:00');
     var cdShowSecs = hCd.showSeconds !== false;
     var cdNumColor = hCd.numberColor || '#FFFFFF';

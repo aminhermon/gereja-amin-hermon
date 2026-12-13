@@ -1619,6 +1619,9 @@ app.post('/admin/adven-natal/countdown', requireAuth, (req, res) => {
   const timezone = (req.body.timezone || 'Asia/Jakarta').trim();
   const targetDate = christmasDate + 'T' + christmasTime + ':00+07:00';
 
+  const validCdStyles = ['evergreen-crimson', 'royal-gold', 'velvet-crimson', 'winter-frost'];
+  const selectedCdStyle = validCdStyles.includes(req.body.countdown_style) ? req.body.countdown_style : 'evergreen-crimson';
+
   db.advenNatal.countdown = {
     ...db.advenNatal.countdown,
     enabled: req.body.countdown_enabled === 'on',
@@ -1630,7 +1633,7 @@ app.post('/admin/adven-natal/countdown', requireAuth, (req, res) => {
     targetDate: targetDate,
     pretext: (req.body.countdown_pretext || 'Menuju Perayaan Kelahiran Kristus:').trim(),
     completionMessage: (req.body.countdown_completion_message || '🎉 Puji Tuhan! Selamat Hari Natal 25 Desember! Terpujilah Kristus Sang Juru Selamat!').trim(),
-    style: req.body.countdown_style || 'glassmorphism',
+    style: selectedCdStyle,
     position: req.body.countdown_position || 'hero',
     showSeconds: req.body.countdown_show_seconds === 'on',
     cardBackground: req.body.countdown_card_bg || 'glass',
