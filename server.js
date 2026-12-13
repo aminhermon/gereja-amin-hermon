@@ -20,6 +20,7 @@ app.set('trust proxy', 1);
 app.use(helmet({
   contentSecurityPolicy: false,       // Disabled to allow inline styles/scripts in EJS
   crossOriginEmbedderPolicy: false,   // Allow YouTube embeds
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, // Required by YouTube embed player (fixes Error 153)
 }));
 
 // Rate Limiting: Public routes (never throttle static assets or uploads)
@@ -112,9 +113,155 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
 
+// Parse & normalize video sermon URLs (YouTube watch/live/shorts/youtu.be/embed/playlist, Vimeo, Google Drive, MP4/WebM)
+function parseYoutubeStartSeconds(rawTime) {
+  if (!rawTime) return 0;
+  const s = String(rawTime).trim();
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  const m = s.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+  if (!m) return 0;
+  return (parseInt(m[1] || '0', 10) * 3600) +
+         (parseInt(m[2] || '0', 10) * 60) +
+         parseInt(m[3] || '0', 10);
+}
+
+function parseVideoEmbed(rawInput) {
+  const invalid = { type: 'invalid', embedUrl: '', watchUrl: '', videoId: '' };
+  if (!rawInput || typeof rawInput !== 'string') return invalid;
+
+  let val = rawInput.trim().replace(/&amp;/gi, '&');
+  if (!val) return invalid;
+
+  // Extract src="..." if pasted as <iframe> snippet
+  const iframeSrcMatch = val.match(/<iframe[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);
+  if (iframeSrcMatch) {
+    val = iframeSrcMatch[1].trim();
+  }
+
+  // Reject dangerous schemes
+  if (/^(?:javascript|data|vbscript)\s*:/i.test(val)) return invalid;
+
+  // Bare 11-char YouTube ID
+  if (/^[A-Za-z0-9_-]{11}$/.test(val)) {
+    return {
+      type: 'youtube',
+      embedUrl: `https://www.youtube.com/embed/${val}?rel=0`,
+      watchUrl: `https://www.youtube.com/watch?v=${val}`,
+      videoId: val
+    };
+  }
+
+  // Direct video files (.mp4, .webm, .ogg)
+  if (/^(?:https?:\/\/|\/|uploads\/|assets\/)?[^\s?#]+\.(?:mp4|webm|ogg)(?:[?#].*)?$/i.test(val) && !/youtu\.?be|vimeo\.com|drive\.google\.com/i.test(val)) {
+    const cleanSrc = /^(?:https?:)?\/\//i.test(val) ? (val.startsWith('//') ? 'https:' + val : val) : ('/' + val.replace(/^\/+/, ''));
+    return {
+      type: 'video',
+      embedUrl: cleanSrc,
+      watchUrl: cleanSrc,
+      videoId: ''
+    };
+  }
+
+  // Add https:// if protocol omitted for known video domains
+  if (val.startsWith('//')) {
+    val = 'https:' + val;
+  } else if (!/^https?:\/\//i.test(val)) {
+    if (/^(?:(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com|youtu\.be|(?:player\.)?vimeo\.com|drive\.google\.com)\b/i.test(val)) {
+      val = 'https://' + val;
+    } else {
+      return invalid;
+    }
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(val);
+  } catch (e) {
+    return invalid;
+  }
+
+  if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') return invalid;
+
+  const host = parsedUrl.hostname.toLowerCase().replace(/^www\./, '');
+  const pathname = parsedUrl.pathname || '';
+
+  // YouTube
+  if (host === 'youtu.be' || host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+    const listId = parsedUrl.searchParams.get('list');
+    let videoId = '';
+
+    if (host === 'youtu.be') {
+      const seg = pathname.replace(/^\/+/, '').split('/')[0];
+      if (/^[A-Za-z0-9_-]{11}$/.test(seg)) videoId = seg;
+    } else if (pathname === '/watch' || pathname === '/watch/') {
+      const vParam = parsedUrl.searchParams.get('v') || '';
+      if (/^[A-Za-z0-9_-]{11}$/.test(vParam)) videoId = vParam;
+    } else {
+      const pathMatch = pathname.match(/^\/(?:embed|live|shorts|v|e)\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/);
+      if (pathMatch) videoId = pathMatch[1];
+    }
+
+    if (videoId) {
+      const startSec = parseYoutubeStartSeconds(parsedUrl.searchParams.get('start') || parsedUrl.searchParams.get('t'));
+      const embedUrl = `https://www.youtube.com/embed/${videoId}?rel=0` + (startSec > 0 ? `&start=${startSec}` : '');
+      const watchUrl = `https://www.youtube.com/watch?v=${videoId}` + (startSec > 0 ? `&t=${startSec}s` : '');
+      return { type: 'youtube', embedUrl, watchUrl, videoId };
+    }
+
+    if (listId && /^[A-Za-z0-9_-]+$/.test(listId)) {
+      return {
+        type: 'youtube',
+        embedUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(listId)}&rel=0`,
+        watchUrl: `https://www.youtube.com/playlist?list=${encodeURIComponent(listId)}`,
+        videoId: ''
+      };
+    }
+
+    return invalid;
+  }
+
+  // Vimeo
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const vmMatch = pathname.match(/\/(?:video\/)?(\d+)/);
+    if (vmMatch) {
+      return {
+        type: 'iframe',
+        embedUrl: `https://player.vimeo.com/video/${vmMatch[1]}`,
+        watchUrl: `https://vimeo.com/${vmMatch[1]}`,
+        videoId: vmMatch[1]
+      };
+    }
+    return invalid;
+  }
+
+  // Google Drive
+  if (host === 'drive.google.com') {
+    const gdMatch = pathname.match(/\/file\/d\/([A-Za-z0-9_-]+)/);
+    const gdId = (gdMatch && gdMatch[1]) || parsedUrl.searchParams.get('id');
+    if (gdId && /^[A-Za-z0-9_-]+$/.test(gdId)) {
+      return {
+        type: 'iframe',
+        embedUrl: `https://drive.google.com/file/d/${gdId}/preview`,
+        watchUrl: `https://drive.google.com/file/d/${gdId}/view`,
+        videoId: gdId
+      };
+    }
+    return invalid;
+  }
+
+  // Other valid HTTP(S) embed URLs
+  return {
+    type: 'iframe',
+    embedUrl: parsedUrl.toString(),
+    watchUrl: parsedUrl.toString(),
+    videoId: ''
+  };
+}
+
 // Helper middleware: Safe image URL formatter for EJS views
 // Normalizes URLs, removes double slashes (preventing // protocol-relative bugs), and provides elegant fallbacks
 app.use((req, res, next) => {
+  res.locals.parseVideoEmbed = parseVideoEmbed;
   res.locals.imgUrl = function(url, fallback = '/assets/images/church-interior.png') {
     if (!url || typeof url !== 'string' || url.trim() === '') return fallback;
     const clean = url.trim();
@@ -2327,12 +2474,13 @@ app.post('/admin/media/renungan/delete/:id', requireAuth, (req, res) => {
 app.post('/admin/media/video', requireAuth, (req, res) => {
   const db = getDB();
   if (!db.mediaGaleri.videos) db.mediaGaleri.videos = [];
+  const parsedVideo = parseVideoEmbed(req.body.embedUrl);
   db.mediaGaleri.videos.push({
     id: String(Date.now()),
-    judul: req.body.judul,
-    tanggal: req.body.tanggal,
-    pembicara: req.body.pembicara,
-    embedUrl: req.body.embedUrl
+    judul: (req.body.judul || '').trim(),
+    tanggal: (req.body.tanggal || '').trim(),
+    pembicara: (req.body.pembicara || '').trim(),
+    embedUrl: parsedVideo.embedUrl || (req.body.embedUrl || '').trim()
   });
   saveDB(db);
   res.redirect('/admin?tab=media');

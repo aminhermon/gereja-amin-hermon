@@ -2749,7 +2749,8 @@
       <!-- Video Khotbah -->
       <div class="card">
         <h2 class="card-title">🎥 Video Khotbah</h2>
-        <form action="/admin/media/video" method="POST" style="margin-bottom:1rem;">
+        <form action="/admin/media/video" method="POST" style="margin-bottom:1rem;"
+          onsubmit="var i=this.embedUrl;if(i&amp;&amp;/<iframe/i.test(i.value)){var m=i.value.match(/src\s*=\s*['&quot;]([^'&quot;]+)/i);if(m)i.value=m[1];}">
           <div class="grid-2">
             <div class="form-group"><label>Judul Khotbah</label><input type="text" name="judul"
                 placeholder="Kasih yang Mengubahkan" required></div>
@@ -2758,8 +2759,10 @@
           </div>
           <div class="grid-2">
             <div class="form-group"><label>Tanggal (YYYY-MM-DD)</label><input type="date" name="tanggal" required></div>
-            <div class="form-group"><label>Embed URL (YouTube)</label><input type="text" name="embedUrl"
-                placeholder="https://www.youtube.com/embed/..." required></div>
+            <div class="form-group"><label>Link Video YouTube</label><input type="text" name="embedUrl"
+                placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/..." required>
+              <small style="display:block; color:var(--text-muted); font-size:0.74rem; margin-top:4px;">Bisa tempel link YouTube biasa, Live, Shorts, youtu.be, kode Embed, atau file .mp4 (otomatis dikonversi).</small>
+            </div>
           </div>
           <button type="submit" class="btn btn--gold">➕ Tambah Video</button>
         </form>
